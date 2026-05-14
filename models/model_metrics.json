@@ -1,0 +1,283 @@
+{
+  "readmission": {
+    "best_model": "LogisticRegression",
+    "auc_roc": 0.6162,
+    "auc_pr": 0.3225,
+    "f1_score": 0.3617,
+    "precision": 0.2284,
+    "recall": 0.8678,
+    "accuracy": 0.3459,
+    "cv_auc_mean": 0.6023,
+    "cv_auc_std": 0.0146,
+    "positive_rate_pct": 21.33,
+    "top_features": [
+      "charlson_comorbidity_index",
+      "has_cancer",
+      "has_ckd",
+      "comorbidity_count",
+      "has_heart_disease",
+      "has_obesity",
+      "age",
+      "social_support_score"
+    ],
+    "confusion_matrix": [
+      [
+        273,
+        1064
+      ],
+      [
+        48,
+        315
+      ]
+    ],
+    "model_comparison": {
+      "LogisticRegression": {
+        "auc_roc": 0.6162,
+        "auc_pr": 0.3225,
+        "f1": 0.3617,
+        "precision": 0.2284,
+        "recall": 0.8678,
+        "cv_auc_mean": 0.6023,
+        "train_time_sec": 0.18
+      },
+      "RandomForest": {
+        "auc_roc": 0.6082,
+        "auc_pr": 0.3106,
+        "f1": 0.3678,
+        "precision": 0.262,
+        "recall": 0.6171,
+        "cv_auc_mean": 0.5976,
+        "train_time_sec": 4.63
+      },
+      "XGBoost": {
+        "auc_roc": 0.591,
+        "auc_pr": 0.2864,
+        "f1": 0.3373,
+        "precision": 0.3209,
+        "recall": 0.3554,
+        "cv_auc_mean": 0.573,
+        "train_time_sec": 2.89
+      }
+    },
+    "sentinel": {
+      "class_imbalance_ratio": 3.69,
+      "positive_rate_train_pct": 21.32,
+      "imbalance_alert": "\u2705 Acceptable class balance",
+      "drifted_features_count": 0,
+      "top_drift_features": [],
+      "max_drift_score": 0.0476,
+      "drift_alert": "\u2705 Feature distributions stable",
+      "high_confidence_pct": 0.18,
+      "low_confidence_pct": 0.0,
+      "mid_confidence_pct": 99.82,
+      "high_confidence_error_rate": 57.58,
+      "calibration_alert": "\u26a0\ufe0f  57.6% error rate among high-confidence predictions",
+      "fairness_auc_by_age_quartile": {
+        "Q1": 0.5242,
+        "Q2": 0.582,
+        "Q3": 0.6477,
+        "Q4": 0.6338
+      },
+      "fairness_auc_gap": 0.1235,
+      "fairness_alert": "\u26a0\ufe0f  AUC gap of 0.124 across age groups \u2014 review equity",
+      "sentinel_status": "ALERT",
+      "sentinel_alerts": [
+        "\u26a0\ufe0f  57.6% error rate among high-confidence predictions",
+        "\u26a0\ufe0f  AUC gap of 0.124 across age groups \u2014 review equity"
+      ],
+      "checked_at": "2026-05-14T00:25:07.454235"
+    },
+    "data_imbalance": {
+      "unique_classes": 2,
+      "class_distribution": {
+        "1": 1813,
+        "0": 6687
+      },
+      "imbalance_ratio": 3.69,
+      "minority_class_pct": 21.33,
+      "majority_class_pct": 78.67,
+      "severity": "MODERATE",
+      "recommendation": "Use class_weight='balanced' in classifier"
+    }
+  },
+  "patient_risk": {
+    "best_model": "RandomForest",
+    "auc_roc": 1.0,
+    "auc_pr": 1.0,
+    "f1_score": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "accuracy": 1.0,
+    "cv_auc_mean": 1.0,
+    "cv_auc_std": 0.0,
+    "positive_rate_pct": 17.64,
+    "top_features": [
+      "avg_charges",
+      "total_icu_admits",
+      "total_admissions",
+      "avg_los",
+      "emergency_count",
+      "charlson_comorbidity_index",
+      "age",
+      "avg_wait_time"
+    ],
+    "risk_thresholds": {
+      "low": 0.061,
+      "mid": 0.122
+    },
+    "model_comparison": {
+      "LogisticRegression": {
+        "auc_roc": 0.9739,
+        "auc_pr": 0.9011,
+        "f1": 0.7434,
+        "precision": 0.6087,
+        "recall": 0.9545,
+        "cv_auc_mean": 0.9765,
+        "train_time_sec": 0.26
+      },
+      "RandomForest": {
+        "auc_roc": 1.0,
+        "auc_pr": 1.0,
+        "f1": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "cv_auc_mean": 1.0,
+        "train_time_sec": 3.2
+      },
+      "XGBoost": {
+        "auc_roc": 1.0,
+        "auc_pr": 1.0,
+        "f1": 0.9972,
+        "precision": 1.0,
+        "recall": 0.9943,
+        "cv_auc_mean": 1.0,
+        "train_time_sec": 0.94
+      }
+    },
+    "sentinel": {
+      "class_imbalance_ratio": 4.67,
+      "positive_rate_train_pct": 17.65,
+      "imbalance_alert": "\u2705 Acceptable class balance",
+      "drifted_features_count": 0,
+      "top_drift_features": [],
+      "max_drift_score": 0.1244,
+      "drift_alert": "\u2705 Feature distributions stable",
+      "high_confidence_pct": 16.2,
+      "low_confidence_pct": 78.6,
+      "mid_confidence_pct": 5.2,
+      "high_confidence_error_rate": 0.0,
+      "calibration_alert": "\u2705 Calibration looks good",
+      "fairness_auc_by_age_quartile": {
+        "Q1": 1.0,
+        "Q2": 1.0,
+        "Q3": 1.0,
+        "Q4": 1.0
+      },
+      "fairness_auc_gap": 0.0,
+      "fairness_alert": "\u2705 Consistent performance across age groups",
+      "sentinel_status": "PASS",
+      "sentinel_alerts": [],
+      "checked_at": "2026-05-14T00:25:31.565620"
+    },
+    "data_imbalance": {
+      "unique_classes": 2,
+      "class_distribution": {
+        "1": 882,
+        "0": 4118
+      },
+      "imbalance_ratio": 4.67,
+      "minority_class_pct": 17.64,
+      "majority_class_pct": 82.36,
+      "severity": "MODERATE",
+      "recommendation": "Use class_weight='balanced' in classifier"
+    }
+  },
+  "ed_demand": {
+    "best_model": "RidgeRegression",
+    "mae": 0.342,
+    "rmse": 0.473,
+    "r2": -0.0029,
+    "mape_pct": 25.18,
+    "cv_r2_mean": -0.0022,
+    "cv_r2_std": 0.003,
+    "mean_daily_visits": 1.21,
+    "top_features": [
+      "dow",
+      "lag7_visits",
+      "roll7_mean",
+      "humidity_proxy",
+      "is_holiday"
+    ],
+    "model_comparison": {
+      "RidgeRegression": {
+        "mae": 0.342,
+        "rmse": 0.473,
+        "r2": -0.0029,
+        "mape_pct": 25.18,
+        "cv_r2_mean": -0.0022,
+        "train_time_sec": 0.1
+      },
+      "RandomForestRegressor": {
+        "mae": 0.347,
+        "rmse": 0.478,
+        "r2": -0.0274,
+        "mape_pct": 25.8,
+        "cv_r2_mean": -0.0296,
+        "train_time_sec": 4.54
+      },
+      "GradientBoostingRegressor": {
+        "mae": 0.343,
+        "rmse": 0.48,
+        "r2": -0.0362,
+        "mape_pct": 25.4,
+        "cv_r2_mean": -0.0369,
+        "train_time_sec": 7.81
+      },
+      "XGBoostRegressor": {
+        "mae": 0.351,
+        "rmse": 0.502,
+        "r2": -0.1313,
+        "mape_pct": 26.19,
+        "cv_r2_mean": -0.1354,
+        "train_time_sec": 1.47
+      },
+      "ARIMA": {
+        "mae": 0.346,
+        "rmse": 0.469,
+        "r2": -0.0143,
+        "mape_pct": 25.36,
+        "train_time_sec": 8.26
+      }
+    },
+    "sentinel": {
+      "residual_mean": -0.0157,
+      "residual_std": 0.4724,
+      "large_error_pct": 17.41,
+      "max_residual": 2.85,
+      "drifted_features_count": 0,
+      "top_drift_features": [],
+      "sentinel_status": "PASS",
+      "sentinel_alerts": [],
+      "checked_at": "2026-05-14T00:26:08.385909"
+    },
+    "data_imbalance": {
+      "mean": 1.214,
+      "median": 1.0,
+      "std": 0.472,
+      "skewness": 2.279,
+      "kurtosis": 5.394,
+      "outlier_pct": 18.94,
+      "severity": "HIGH_SKEW",
+      "recommendation": "Consider log/power transformation"
+    }
+  },
+  "sentinel_sentiment": {
+    "notes_analyzed": 15,
+    "accuracy_pct": 60.0,
+    "mean_compound": 0.0249,
+    "positive_rate": 40.0,
+    "negative_rate": 40.0,
+    "neutral_rate": 20.0,
+    "checked_at": "2026-05-14T00:26:17.055923"
+  }
+}

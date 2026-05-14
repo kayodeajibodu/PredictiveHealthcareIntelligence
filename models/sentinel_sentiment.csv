@@ -1,0 +1,16 @@
+note,true_label,predicted,compound_score,positive,negative,neutral,correct
+"Patient discharged in stable condition, all vitals normal. Follow-up s...",positive,positive,0.5106,0.35,0.0,0.65,True
+Readmitted due to severe chest pain and shortness of breath. Condition...,negative,negative,-0.802,0.0,0.477,0.523,True
+Medication non-compliance led to uncontrolled diabetes and acute kidne...,negative,negative,-0.5859,0.0,0.375,0.625,True
+Recovery progressing well. Patient educated on wound care and diet....,positive,positive,0.6486,0.398,0.0,0.602,True
+"Unexpected deterioration post-surgery, transferred to ICU for monitori...",negative,neutral,0.0,0.0,0.0,1.0,False
+Routine follow-up. No signs of infection. Sutures removed successfully...,positive,positive,0.25,0.258,0.177,0.565,True
+Patient left against medical advice before completing antibiotic cours...,negative,neutral,0.0,0.0,0.0,1.0,False
+Excellent response to treatment. Discharged with outpatient physio ref...,positive,positive,0.5719,0.316,0.0,0.684,True
+High readmission risk due to poor social support and multiple comorbid...,negative,negative,-0.3612,0.17,0.327,0.503,True
+"No complications. Patient ambulatory, eating well, pain controlled....",positive,negative,-0.5267,0.167,0.437,0.397,False
+Sepsis secondary to wound infection. Broad-spectrum antibiotics initia...,negative,neutral,0.0,0.0,0.0,1.0,False
+Palliative care consultation completed. Comfort measures in place....,neutral,positive,0.6908,0.487,0.0,0.513,False
+COPD exacerbation managed with nebulizers. O2 sats improved to 96%....,positive,positive,0.4767,0.256,0.0,0.744,True
+Fall risk elevated. Occupational therapy assessment requested....,neutral,negative,-0.2732,0.0,0.259,0.741,False
+Discharge delayed due to social circumstances. Awaiting placement....,negative,negative,-0.2263,0.0,0.213,0.787,True
