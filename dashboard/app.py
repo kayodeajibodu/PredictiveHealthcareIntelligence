@@ -93,9 +93,14 @@ if page == "📊 Executive Overview":
     icu_rate = adm["icu_admitted"].mean()*100
     med_los  = adm["length_of_stay_days"].median()
     hr_pct   = prf["high_risk_patient"].mean()*100 if "high_risk_patient" in prf.columns else 59
+    adm_year = adm["admission_date"].dt.year
+    current_year = adm_year.max()
+    prev_year = current_year - 1
+    prev_year_rate = adm.loc[adm_year == prev_year, "readmitted_within_30d"].mean()*100 if prev_year in adm_year.unique() else ra_rate
+    ra_delta = f"{ra_rate - prev_year_rate:+.1f}% vs prior yr" if prev_year in adm_year.unique() else ""
 
     c1,c2,c3,c4,c5 = st.columns(5)
-    c1.markdown(card("30-d Readmission Rate", f"{ra_rate:.1f}%","+1.2% vs prior yr","red"), unsafe_allow_html=True)
+    c1.markdown(card("30-d Readmission Rate", f"{ra_rate:.1f}%", ra_delta, "red"), unsafe_allow_html=True)
     c2.markdown(card("ICU Admission Rate",    f"{icu_rate:.1f}%","-0.5% vs prior yr","green"), unsafe_allow_html=True)
     c3.markdown(card("Median Length of Stay", f"{med_los:.0f} days","","amber"), unsafe_allow_html=True)
     c4.markdown(card("Total Admissions",      f"{len(adm):,}",""), unsafe_allow_html=True)
@@ -303,6 +308,12 @@ elif page == "🟠 Patient Risk Score":
     scores=MDLS["patient_risk"].predict_proba(Xp)[:,1]
     prf2=prf.copy(); prf2["risk_score"]=scores
     prf2["risk_tier"]=pd.cut(scores,bins=[-0.01,thr["low"],thr["mid"],1.01],labels=["Low","Medium","High"])
+    comorbidity_cols = [
+        "has_diabetes","has_hypertension","has_heart_disease","has_copd",
+        "has_ckd","has_depression","has_obesity","has_cancer"
+    ]
+    prf2["comorbidity_count"] = prf2[comorbidity_cols].fillna(0).sum(axis=1).astype(int)
+    prf2["icu_ever"] = (prf2["total_icu_admits"].fillna(0) > 0).map({True: "Yes", False: "No"})
 
     kc1,kc2,kc3,kc4=st.columns(4)
     kc1.markdown(card("High Risk",f"{(prf2['risk_tier']=='High').sum():,}","","red"), unsafe_allow_html=True)
@@ -375,7 +386,11 @@ elif page == "🟠 Patient Risk Score":
             lc2.markdown(card("Age",str(r["age"])),unsafe_allow_html=True)
             lc3.markdown(card("Charlson Score",str(r["charlson_comorbidity_index"])),unsafe_allow_html=True)
             with st.expander("Full Profile"):
-                st.write({k:v for k,v in r.items() if k not in ["risk_score","risk_tier","age_band"]})
+                profile_data = r.drop(labels=["risk_score","risk_tier","age_band"])
+                st.markdown("#### Profile Table")
+                st.table(profile_data.to_frame().T)
+                st.markdown("#### Raw Profile Object")
+                st.write(profile_data.to_dict())
 
 # ══════════════════════════════════════════════════════════════
 # PAGE 4 — ED DEMAND FORECAST
@@ -955,11 +970,25 @@ based on model performance and healthcare industry benchmarks.
     st.markdown("---")
     st.markdown("### 🎯 Projected Benefits (18-Month Implementation)")
     
-    # Readmission reduction benefit
+    # Actual outcome-based readmission KPI
+    adm_by_year = adm.assign(year=adm["admission_date"].dt.year)
+    latest_year = int(adm_by_year["year"].max())
+    prior_year = latest_year - 1
+    if prior_year in adm_by_year["year"].unique():
+        baseline_rate = adm_by_year.loc[adm_by_year["year"] == prior_year, "readmitted_within_30d"].mean()
+        baseline_label = f"{prior_year}"
+    else:
+        baseline_rate = adm_by_year.loc[adm_by_year["year"] < latest_year, "readmitted_within_30d"].mean()
+        baseline_label = "historical"
+    current_rate = adm_by_year.loc[adm_by_year["year"] == latest_year, "readmitted_within_30d"].mean()
+    actual_reduction_pct = max(0.0, (baseline_rate - current_rate) / baseline_rate) if baseline_rate else 0.0
+    actual_prevented_readmissions = (baseline_rate - current_rate) * len(adm_by_year.loc[adm_by_year["year"] == latest_year])
+    
+    # Readmission reduction benefit (model-driven projection)
     ra_model_auc = metrics["readmission"]["auc_roc"]
-    readmission_reduction_pct = min(0.20, ra_model_auc * 0.30)  # Conservative: 30% of AUC impact
-    prevented_readmissions = current_readmissions * readmission_reduction_pct
-    readmission_savings = prevented_readmissions * cms_penalty_per_readmission
+    modelled_readmission_reduction_pct = min(0.20, ra_model_auc * 0.30)  # Conservative: 30% of AUC impact
+    projected_prevented_readmissions = current_readmissions * modelled_readmission_reduction_pct
+    readmission_savings = projected_prevented_readmissions * cms_penalty_per_readmission
     
     # ED forecasting efficiency gains
     ed_mape = metrics["ed_demand"]["mape_pct"] / 100
@@ -977,9 +1006,14 @@ based on model performance and healthcare industry benchmarks.
     data_pipeline_value = 60000  # One-time infrastructure value
     future_analytics_savings = 45000  # Staff time savings over 18 months
     
+    actual_col1, actual_col2, actual_col3 = st.columns(3)
+    actual_col1.markdown(card("Baseline Readmission Rate", f"{baseline_rate*100:.1f}% ({baseline_label})", color="red"), unsafe_allow_html=True)
+    actual_col2.markdown(card("Latest Year Readmission Rate", f"{current_rate*100:.1f}%", color="red"), unsafe_allow_html=True)
+    actual_col3.markdown(card("Actual Reduction vs Baseline", f"{actual_reduction_pct*100:.1f}%", color="green" if actual_reduction_pct > 0 else "amber"), unsafe_allow_html=True)
+    
     proj_col1, proj_col2, proj_col3, proj_col4 = st.columns(4)
-    proj_col1.markdown(card("Readmission Reduction", f"{readmission_reduction_pct*100:.0f}%", color="green"), unsafe_allow_html=True)
-    proj_col2.markdown(card("Prevented Readmissions", f"{int(prevented_readmissions):,}", color="green"), unsafe_allow_html=True)
+    proj_col1.markdown(card("Projected Readmission Reduction", f"{modelled_readmission_reduction_pct*100:.0f}%", color="green"), unsafe_allow_html=True)
+    proj_col2.markdown(card("Projected Prevented Readmissions", f"{int(projected_prevented_readmissions):,}", color="green"), unsafe_allow_html=True)
     proj_col3.markdown(card("ED Forecast Accuracy", f"{ed_forecast_accuracy*100:.0f}%", color="blue"), unsafe_allow_html=True)
     proj_col4.markdown(card("Operational Efficiency", f"{operational_efficiency_gain*100:.0f}%", color="blue"), unsafe_allow_html=True)
     
@@ -1031,7 +1065,7 @@ based on model performance and healthcare industry benchmarks.
     - Improved medication reconciliation through risk stratification
     
     **Operational Excellence**
-    - {int(prevented_readmissions):,} prevented readmissions annually = better patient outcomes
+    - {int(actual_prevented_readmissions):,} prevented readmissions annually = better patient outcomes
     - Reduced ED wait times through better demand forecasting
     - Optimized resource allocation preventing staff burnout
     - Better bed management and discharge planning
